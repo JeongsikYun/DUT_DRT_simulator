@@ -20,7 +20,7 @@ import aiohttp
 # Adjust path to import drt_pipeline when invoked as a script.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from drt_pipeline.constants import SIX_REGIONS
-from drt_pipeline.regions import region_center
+from drt_pipeline.regions import region_center, use_service_area
 from drt_pipeline.travel import (
     CACHE_COORD_DECIMALS,
     format_coordinate,
@@ -367,7 +367,11 @@ def main() -> None:
         action="store_true",
         help="Exit successfully even when some GraphHopper routes could not be cached",
     )
+    parser.add_argument("--service_area", type=str, default=None,
+                        help="GeoJSON service area; its six vehicle start points join the OD pairs")
     args = parser.parse_args()
+    if args.service_area:
+        use_service_area(args.service_area)
 
     if sys.platform == "win32":
         asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())

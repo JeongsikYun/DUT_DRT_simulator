@@ -73,7 +73,7 @@ from .fleet import (
     init_fleet_from_requests,
 )
 from .io_utils import append_file, append_csv_row, now_stamp, read_json, write_csv_header, write_json_atomic
-from .regions import map_to_region
+from .regions import map_to_region, service_area_record
 from .travel import (
     configure_process_memory_cache,
     get_od_cache_stats,
@@ -1997,6 +1997,7 @@ def run_simulation_from_stage0(
         "run_invocation": run_invocation or "",
     }
     run_config_base.update(input_identity)
+    run_config_base.update(service_area_record())
     v3_iterations_by_hour: Dict[int, int] = {}
     if use_v3:
         run_config_base.update(

@@ -21,7 +21,7 @@ from drt_pipeline.stage0 import (
     stage0_identify_candidates,
     summarize_trip_tour_units,
 )
-from drt_pipeline import travel
+from drt_pipeline import regions, travel
 
 
 def _write_stage0_outputs(state_in_json: Path, stage0_dir: Path, seed: int = 42, like_threshold: int = 3,
@@ -331,6 +331,9 @@ def main() -> None:
     ap.add_argument("--od_cache", type=Path, default=None,
                     help="OD cache file shared by runs (SQLite; a .json name is stored as .db). "
                          "Default: a new cache inside each run's cache folder.")
+    ap.add_argument("--service_area", type=Path, default=None,
+                    help="GeoJSON file with the DRT service area (Polygon or MultiPolygon, longitude/latitude). "
+                         "Default: the Daejeon and Sejong rectangles of our study.")
     ap.add_argument(
         "--solver_travel_cache",
         action=argparse.BooleanOptionalAction,
@@ -375,7 +378,7 @@ def main() -> None:
         ),
     )
     # The other options tune the earlier region-split solver; they keep their defaults and are not listed.
-    visible = ('help', 'input_output_json', 'objective', 'iters', 'workers', 'fleet_size', 'cap', 'speed_kmph', 'rejection_penalty', 'car_time_ratio_cap', 'drt_like_threshold', 'drt_like_sub_ratio', 'fallback_criteria', 'service_hour_start', 'service_hour_end', 'stop_time_sec', 'seed', 'seed_base', 'pipeline_dir', 'runs_dir', 'gh_url', 'od_cache', 'skip_od_build', 'od_cache_strict')
+    visible = ('help', 'input_output_json', 'objective', 'iters', 'workers', 'fleet_size', 'cap', 'speed_kmph', 'rejection_penalty', 'car_time_ratio_cap', 'drt_like_threshold', 'drt_like_sub_ratio', 'fallback_criteria', 'service_hour_start', 'service_hour_end', 'stop_time_sec', 'seed', 'seed_base', 'pipeline_dir', 'runs_dir', 'gh_url', 'od_cache', 'skip_od_build', 'od_cache_strict', 'service_area')
     for action in ap._actions:
         if action.dest not in visible:
             action.help = argparse.SUPPRESS
@@ -383,6 +386,10 @@ def main() -> None:
     if args.stop_time_sec < 0:
         ap.error("--stop_time_sec must be >= 0")
     load_objective(args.objective)  # a damaged objective file stops the run before any work
+    if args.service_area:
+        args.service_area = args.service_area.resolve()
+        area = regions.use_service_area(args.service_area)
+        print(f"Service area {area['service_area_file']}: vehicle start points {area['service_area_zone_centres']}")
 
     if args.iters <= 0:
         raise ValueError("--iters must be >= 1")
@@ -495,6 +502,16 @@ def main() -> None:
                 drt_like_threshold=args.drt_like_threshold,
                 drt_like_sub_ratio=args.drt_like_sub_ratio,
             )
+            with open(stage0_dir / "stage0_requests.csv", newline="", encoding="utf-8") as f:
+                stage0_rows = list(csv.DictReader(f))
+            inside = sum(r["o_region"] != "OUTSIDE" and r["d_region"] != "OUTSIDE" for r in stage0_rows)
+            print(f"DRT requests: {len(stage0_rows)}, inside the service area: {inside}")
+            if stage0_rows and not inside:
+                # Without this stop, a study area outside the service area runs to the end with no DRT at all.
+                raise SystemExit(
+                    "No DRT request starts and ends inside the service area. For a study area other than "
+                    "Daejeon and Sejong, give --service_area <GeoJSON>, with coordinates in longitude, latitude order."
+                )
 
             if args.od_cache:
                 od_cache_path = args.od_cache
@@ -510,7 +527,7 @@ def main() -> None:
                     "--gh_url", args.gh_url,
                     "--out", str(od_cache_path),
                     "--workers", str(max(1, int(args.workers))),
-                ], check=True)
+                ] + (["--service_area", str(args.service_area)] if args.service_area else []), check=True)
                 # Load it into memory for the simulate step (run_simulation_from_stage0)
             if args.od_cache or args.gh_url:
                 travel.load_od_cache(str(od_cache_path), strict=args.od_cache_strict)

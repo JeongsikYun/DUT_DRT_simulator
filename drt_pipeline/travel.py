@@ -27,6 +27,12 @@ _MEAN_LAT_RAD = math.radians(36.46)
 KM_PER_DEG_LON = KM_PER_DEG_LAT * math.cos(_MEAN_LAT_RAD)
 
 
+def set_reference_latitude(lat_deg: float) -> None:
+    """Latitude at which the Manhattan fallback measures east-west km (regions.use_service_area sets it)."""
+    global KM_PER_DEG_LON
+    KM_PER_DEG_LON = KM_PER_DEG_LAT * math.cos(math.radians(float(lat_deg)))
+
+
 class ODCacheError(RuntimeError):
     """Base class for OD-cache failures in strict mode."""
 
