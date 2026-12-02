@@ -1,0 +1,11 @@
+{
+  "name": "travel_time",
+  "note": "Minimise the passenger travel time of the served requests: the sum of (drop-off time - call time) in minutes. No cost per vehicle-km.",
+  "passenger_time": 1.0,
+  "wait_min_extra": 0.0,
+  "vehicle_km": 0.0,
+  "deadhead_km_extra": 0.0,
+  "vehicle_drive_min": 0.0,
+  "near_deadline_min": 0.0,
+  "passenger_basis": "raw"
+}

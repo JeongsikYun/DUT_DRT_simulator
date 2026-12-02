@@ -1,0 +1,11 @@
+{
+  "name": "vehicle_km",
+  "note": "Minimise the km driven by all DRT vehicles, empty driving included. With one priced term the weight does not change which plan is best; 1.5 keeps the cost scale of generalized_cost for the search.",
+  "passenger_time": 0.0,
+  "wait_min_extra": 0.0,
+  "vehicle_km": 1.5,
+  "deadhead_km_extra": 0.0,
+  "vehicle_drive_min": 0.0,
+  "near_deadline_min": 0.0,
+  "passenger_basis": "raw"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "generalized_cost",
+  "note": "Passenger minutes (drop-off - call) plus 1.5 minutes per km driven by the DRT vehicles, plus 3 per minute that a passenger arrives within the last minute before the deadline. 1.5 min/km is the operating cost of a small bus per km divided by car users' non-business value of time (Korean appraisal guidelines).",
+  "passenger_time": 1.0,
+  "wait_min_extra": 0.0,
+  "vehicle_km": 1.5,
+  "deadhead_km_extra": 0.0,
+  "vehicle_drive_min": 0.0,
+  "near_deadline_min": 3.0,
+  "passenger_basis": "raw"
+}
